@@ -1,14 +1,145 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+const WORLD_WIDTH = 1000;
+const WORLD_HEIGHT = 600;
+const GRAVITY = 1500;
+
+const platforms = [
+  { x: 40, y: 390, width: 270, height: 210 },
+  { x: 690, y: 390, width: 270, height: 210 }
+];
+
+const player = {
+  x: 120,
+  y: 342,
+  width: 34,
+  height: 48,
+  vx: 0,
+  vy: 0,
+  speed: 260,
+  jumpForce: 580,
+  onGround: false,
+  facing: 1
+};
+
+const keys = {
+  left: false,
+  right: false,
+  jump: false
+};
+
+let canvasWidth = 0;
+let canvasHeight = 0;
+let lastTime = 0;
+
 function resizeCanvas() {
   const { width, height } = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
 
+  canvasWidth = width;
+  canvasHeight = height;
   canvas.width = Math.max(1, Math.round(width * dpr));
   canvas.height = Math.max(1, Math.round(height * dpr));
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  drawScene(width, height);
+}
+
+function handleKeyDown(event) {
+  switch (event.code) {
+    case "ArrowLeft":
+    case "KeyA":
+      keys.left = true;
+      break;
+    case "ArrowRight":
+    case "KeyD":
+      keys.right = true;
+      break;
+    case "ArrowUp":
+    case "KeyW":
+    case "Space":
+      keys.jump = true;
+      break;
+  }
+}
+
+function handleKeyUp(event) {
+  switch (event.code) {
+    case "ArrowLeft":
+    case "KeyA":
+      keys.left = false;
+      break;
+    case "ArrowRight":
+    case "KeyD":
+      keys.right = false;
+      break;
+    case "ArrowUp":
+    case "KeyW":
+    case "Space":
+      keys.jump = false;
+      break;
+  }
+}
+
+function updatePlayer(dt) {
+  // Horizontal movement
+  if (keys.left && !keys.right) {
+    player.vx = -player.speed;
+    player.facing = -1;
+  } else if (keys.right && !keys.left) {
+    player.vx = player.speed;
+    player.facing = 1;
+  } else {
+    player.vx = 0;
+  }
+
+  // Jumping
+  if (keys.jump && player.onGround) {
+    player.vy = -player.jumpForce;
+    player.onGround = false;
+  }
+
+  // Apply gravity
+  player.vy += GRAVITY * dt;
+
+  // Move horizontally and clamp within canvas world bounds
+  player.x += player.vx * dt;
+  if (player.x < 0) {
+    player.x = 0;
+  } else if (player.x + player.width > WORLD_WIDTH) {
+    player.x = WORLD_WIDTH - player.width;
+  }
+
+  // Move vertically and check platform ground collisions
+  const previousBottom = player.y + player.height;
+  player.y += player.vy * dt;
+  player.onGround = false;
+
+  for (const platform of platforms) {
+    const withinX =
+      player.x + player.width > platform.x &&
+      player.x < platform.x + platform.width;
+
+    if (
+      withinX &&
+      player.vy >= 0 &&
+      previousBottom <= platform.y + 8 &&
+      player.y + player.height >= platform.y
+    ) {
+      player.y = platform.y - player.height;
+      player.vy = 0;
+      player.onGround = true;
+      break;
+    }
+  }
+
+  // Respawn on starting platform if the player falls into the river gap
+  if (player.y > WORLD_HEIGHT + 60) {
+    player.x = 120;
+    player.y = 342;
+    player.vx = 0;
+    player.vy = 0;
+    player.onGround = false;
+  }
 }
 
 function drawScene(width, height) {
@@ -45,6 +176,8 @@ function drawScene(width, height) {
   drawTree(220, 390, 0.78);
   drawTree(775, 390, 0.85);
   drawTree(885, 390, 1.05);
+
+  drawPlayer();
 
   ctx.restore();
 }
@@ -196,5 +329,68 @@ function drawEducationalSymbol(symbol, x, y, bgColor) {
   ctx.restore();
 }
 
+function drawPlayer() {
+  const { x, y, width, height, facing } = player;
+
+  ctx.save();
+  ctx.translate(x + width / 2, y);
+  ctx.scale(facing, 1);
+
+  // Backpack
+  ctx.fillStyle = "#e76f51";
+  ctx.beginPath();
+  ctx.roundRect(-width / 2 - 4, 18, 10, 20, 4);
+  ctx.fill();
+
+  // Body
+  ctx.fillStyle = "#2a9d8f";
+  ctx.beginPath();
+  ctx.roundRect(-width / 2 + 2, 18, width - 4, 22, 6);
+  ctx.fill();
+
+  // Legs
+  ctx.fillStyle = "#264653";
+  ctx.fillRect(-10, 38, 7, 10);
+  ctx.fillRect(3, 38, 7, 10);
+
+  // Head
+  ctx.fillStyle = "#f9dcc4";
+  ctx.beginPath();
+  ctx.arc(0, 12, 12, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Explorer cap
+  ctx.fillStyle = "#f4a261";
+  ctx.beginPath();
+  ctx.arc(0, 9, 12, Math.PI, 0);
+  ctx.fill();
+  ctx.fillRect(-2, 7, 16, 4);
+
+  // Eye
+  ctx.fillStyle = "#183446";
+  ctx.beginPath();
+  ctx.arc(5, 13, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function gameLoop(timestamp) {
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+  lastTime = timestamp;
+
+  updatePlayer(dt);
+  drawScene(canvasWidth, canvasHeight);
+
+  requestAnimationFrame(gameLoop);
+}
+
+window.addEventListener("keydown", handleKeyDown);
+window.addEventListener("keyup", handleKeyUp);
 window.addEventListener("resize", resizeCanvas);
+
 resizeCanvas();
+requestAnimationFrame((timestamp) => {
+  lastTime = timestamp;
+  gameLoop(timestamp);
+});

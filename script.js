@@ -14,98 +14,141 @@ function resizeCanvas() {
 function drawScene(width, height) {
   ctx.clearRect(0, 0, width, height);
 
+  // Full-canvas sky backdrop
   const sky = ctx.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, "#c8e7f6");
-  sky.addColorStop(0.68, "#eaf5ee");
-  sky.addColorStop(1, "#cde8dc");
+  sky.addColorStop(0, "#bde4f8");
+  sky.addColorStop(0.65, "#eaf6ef");
+  sky.addColorStop(1, "#cbe7da");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, width, height);
 
+  // Scale a virtual 1000x600 world to fit the canvas
   const scale = Math.min(width / 1000, height / 600);
-  const x = (width - 1000 * scale) / 2;
-  const y = (height - 600 * scale) / 2;
+  const offsetX = (width - 1000 * scale) / 2;
+  const offsetY = (height - 600 * scale) / 2;
+
   ctx.save();
-  ctx.translate(x, y);
+  ctx.translate(offsetX, offsetY);
   ctx.scale(scale, scale);
 
-  ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
-  drawCloud(190, 132, 1);
-  drawCloud(804, 104, 0.75);
+  drawLandscape();
+  drawClouds();
+  drawEducationalSymbols();
 
+  // Starting platform (left) and destination platform (right) with a gap for the bridge
+  drawPlatform(40, 390, 270, 210, "#5ca46c", "#7a5b47");
+  drawPlatform(690, 390, 270, 210, "#5ca46c", "#7a5b47");
+  drawBridgeSpace(310, 690, 396);
+
+  // Decorative trees on both platforms
+  drawTree(115, 390, 1);
+  drawTree(220, 390, 0.78);
+  drawTree(775, 390, 0.85);
+  drawTree(885, 390, 1.05);
+
+  ctx.restore();
+}
+
+function drawLandscape() {
+  // Distant rolling hills
   ctx.fillStyle = "#b5d8c5";
   ctx.beginPath();
-  ctx.moveTo(0, 350);
-  ctx.quadraticCurveTo(180, 236, 390, 350);
-  ctx.quadraticCurveTo(640, 218, 1000, 343);
+  ctx.moveTo(0, 355);
+  ctx.quadraticCurveTo(180, 245, 410, 355);
+  ctx.quadraticCurveTo(680, 230, 1000, 345);
   ctx.lineTo(1000, 600);
   ctx.lineTo(0, 600);
+  ctx.closePath();
   ctx.fill();
 
+  // Midground hills
   ctx.fillStyle = "#8fc6bd";
   ctx.beginPath();
-  ctx.moveTo(0, 402);
-  ctx.quadraticCurveTo(220, 340, 420, 400);
-  ctx.quadraticCurveTo(690, 462, 1000, 383);
+  ctx.moveTo(0, 415);
+  ctx.quadraticCurveTo(230, 355, 460, 420);
+  ctx.quadraticCurveTo(720, 470, 1000, 395);
   ctx.lineTo(1000, 600);
   ctx.lineTo(0, 600);
+  ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = "#67aeb0";
-  ctx.beginPath();
-  ctx.moveTo(0, 456);
-  ctx.quadraticCurveTo(238, 421, 495, 466);
-  ctx.quadraticCurveTo(733, 506, 1000, 444);
-  ctx.lineTo(1000, 600);
-  ctx.lineTo(0, 600);
-  ctx.fill();
+  // River / valley in the gap
+  ctx.fillStyle = "#5aa9b8";
+  ctx.fillRect(0, 475, 1000, 125);
 
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.38)";
+  // Subtle water ripples
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
   ctx.lineWidth = 3;
-  [510, 540, 570].forEach((lineY) => {
+  [505, 535, 565].forEach((lineY) => {
     ctx.beginPath();
-    ctx.moveTo(80, lineY);
-    ctx.quadraticCurveTo(300, lineY - 12, 460, lineY + 2);
+    ctx.moveTo(330, lineY);
+    ctx.quadraticCurveTo(450, lineY - 8, 560, lineY + 2);
     ctx.stroke();
+
     ctx.beginPath();
-    ctx.moveTo(650, lineY + 4);
-    ctx.quadraticCurveTo(820, lineY - 10, 930, lineY - 2);
+    ctx.moveTo(590, lineY + 4);
+    ctx.quadraticCurveTo(640, lineY - 6, 675, lineY);
     ctx.stroke();
   });
+}
 
-  ctx.fillStyle = "#795f4c";
+function drawPlatform(x, y, width, height, grassColor, earthColor) {
+  // Earth base
+  ctx.fillStyle = earthColor;
   ctx.beginPath();
-  ctx.moveTo(190, 425);
-  ctx.quadraticCurveTo(500, 300, 810, 425);
-  ctx.lineTo(810, 449);
-  ctx.quadraticCurveTo(500, 327, 190, 449);
-  ctx.closePath();
+  ctx.roundRect(x, y + 14, width, height - 14, [0, 0, 12, 12]);
   ctx.fill();
 
-  ctx.fillStyle = "#f3c776";
+  // Grass top
+  ctx.fillStyle = grassColor;
   ctx.beginPath();
-  ctx.moveTo(170, 418);
-  ctx.quadraticCurveTo(500, 286, 830, 418);
-  ctx.lineTo(822, 435);
-  ctx.quadraticCurveTo(500, 309, 178, 435);
-  ctx.closePath();
+  ctx.roundRect(x - 6, y, width + 12, 24, 10);
   ctx.fill();
+}
 
-  ctx.strokeStyle = "#fff2cf";
-  ctx.lineWidth = 5;
+function drawBridgeSpace(startX, endX, y) {
+  // Anchor posts on platform edges
+  ctx.fillStyle = "#8c6239";
+  ctx.fillRect(startX - 10, y - 24, 12, 24);
+  ctx.fillRect(endX - 2, y - 24, 12, 24);
+
+  // Subtle dashed guide showing where the bridge will be built
+  ctx.save();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([10, 10]);
   ctx.beginPath();
-  ctx.moveTo(255, 382);
-  ctx.quadraticCurveTo(500, 307, 745, 382);
+  ctx.moveTo(startX + 4, y);
+  ctx.lineTo(endX - 4, y);
   ctx.stroke();
-
-  ctx.fillStyle = "#356d66";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = "700 30px 'Trebuchet MS', 'Segoe UI', sans-serif";
-  ctx.fillText("A world of words awaits", 500, 190);
-  ctx.fillStyle = "#426e72";
-  ctx.font = "500 18px 'Trebuchet MS', 'Segoe UI', sans-serif";
-  ctx.fillText("Your next adventure starts here", 500, 224);
   ctx.restore();
+}
+
+function drawTree(x, groundY, scale) {
+  ctx.save();
+  ctx.translate(x, groundY);
+  ctx.scale(scale, scale);
+
+  // Trunk
+  ctx.fillStyle = "#7c5840";
+  ctx.fillRect(-8, -56, 16, 56);
+
+  // Foliage
+  ctx.fillStyle = "#3f8f5b";
+  ctx.beginPath();
+  ctx.arc(0, -76, 32, 0, Math.PI * 2);
+  ctx.arc(-22, -58, 22, 0, Math.PI * 2);
+  ctx.arc(22, -58, 22, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawClouds() {
+  ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+  drawCloud(170, 115, 1);
+  drawCloud(515, 85, 0.85);
+  drawCloud(820, 120, 0.95);
 }
 
 function drawCloud(centerX, centerY, size) {
@@ -114,6 +157,43 @@ function drawCloud(centerX, centerY, size) {
   ctx.ellipse(centerX - 28 * size, centerY + 5 * size, 28 * size, 17 * size, 0, 0, Math.PI * 2);
   ctx.ellipse(centerX + 27 * size, centerY + 5 * size, 32 * size, 18 * size, 0, 0, Math.PI * 2);
   ctx.fill();
+}
+
+function drawEducationalSymbols() {
+  const symbols = [
+    { text: "A", x: 350, y: 155, bg: "#f4a261" },
+    { text: "文", x: 460, y: 195, bg: "#2a9d8f" },
+    { text: "Ω", x: 565, y: 145, bg: "#457b9d" },
+    { text: "?", x: 660, y: 200, bg: "#e76f51" }
+  ];
+
+  symbols.forEach((item) => {
+    drawEducationalSymbol(item.text, item.x, item.y, item.bg);
+  });
+}
+
+function drawEducationalSymbol(symbol, x, y, bgColor) {
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Soft badge
+  ctx.fillStyle = bgColor;
+  ctx.beginPath();
+  ctx.arc(0, 0, 22, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Symbol text
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "700 20px 'Trebuchet MS', 'Segoe UI', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(symbol, 0, 1);
+
+  ctx.restore();
 }
 
 window.addEventListener("resize", resizeCanvas);

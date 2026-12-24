@@ -29,12 +29,12 @@ let incorrectCount = 0;
 let timerAccumulator = 0;
 
 const translationQuestions = [
-  { source: "Hola", options: ["Hello", "Water", "Book"], correctIndex: 0 },
-  { source: "Agua", options: ["Sun", "Water", "House"], correctIndex: 1 },
-  { source: "Libro", options: ["Friend", "Tree", "Book"], correctIndex: 2 },
-  { source: "Sol", options: ["Sun", "Moon", "River"], correctIndex: 0 },
-  { source: "Casa", options: ["Bridge", "House", "Cloud"], correctIndex: 1 },
-  { source: "Amigo", options: ["Apple", "School", "Friend"], correctIndex: 2 }
+  { source: "Water", options: ["தண்ணீர்", "மரம்", "வீடு"], correctIndex: 0 },
+  { source: "Book", options: ["சூரியன்", "புத்தகம்", "நண்பன்"], correctIndex: 1 },
+  { source: "House", options: ["வீடு", "பூ", "நிலா"], correctIndex: 0 },
+  { source: "Sun", options: ["மழை", "நதி", "சூரியன்"], correctIndex: 2 },
+  { source: "Tree", options: ["மரம்", "பழம்", "பள்ளி"], correctIndex: 0 },
+  { source: "Friend", options: ["வானம்", "நண்பன்", "கடல்"], correctIndex: 1 }
 ];
 
 let currentQuestionIndex = 0;
@@ -222,7 +222,16 @@ function updatePlayer(dt) {
     destinationReached = true;
     score += 20;
     updateHud();
-    feedbackTextEl.textContent = "Awesome! You crossed the bridge and reached the destination! (+20 pts)";
+
+    const isFinalChallenge = currentQuestionIndex === translationQuestions.length - 1;
+    if (isFinalChallenge) {
+      feedbackTextEl.textContent = `Level 1 Complete! Final Score: ${score}. Press Play Again to replay!`;
+      nextWordBtnEl.textContent = "Play Again";
+    } else {
+      feedbackTextEl.textContent = "Awesome! You crossed the bridge! Click Next Word for the next challenge.";
+      nextWordBtnEl.textContent = "Next Word";
+    }
+
     feedbackTextEl.className = "feedback-text is-correct";
     nextWordBtnEl.hidden = false;
   }
@@ -564,8 +573,9 @@ function loadQuestion(index) {
   hasAnswered = false;
 
   sourceWordEl.textContent = question.source;
-  feedbackTextEl.textContent = "Choose the correct translation to build your bridge!";
+  feedbackTextEl.textContent = `Challenge ${index + 1} of ${translationQuestions.length}: Choose the Tamil translation to build the bridge!`;
   feedbackTextEl.className = "feedback-text";
+  nextWordBtnEl.textContent = "Next Word";
   nextWordBtnEl.hidden = true;
 
   const buttons = optionsGridEl.querySelectorAll(".option-btn");
@@ -597,16 +607,17 @@ function handleAnswerSelection(selectedIndex) {
     bridge.active = true;
     score += 10;
     correctCount += 1;
-    feedbackTextEl.textContent = `Correct! "${question.source}" means "${question.options[question.correctIndex]}". Cross the bridge!`;
+    feedbackTextEl.textContent = `Correct! "${question.source}" = "${question.options[question.correctIndex]}". Walk across the bridge to the flag!`;
     feedbackTextEl.className = "feedback-text is-correct";
   } else {
     incorrectCount += 1;
-    feedbackTextEl.textContent = `Not quite! "${question.source}" means "${question.options[question.correctIndex]}".`;
+    feedbackTextEl.textContent = `Not quite! "${question.source}" = "${question.options[question.correctIndex]}". Try the next word!`;
     feedbackTextEl.className = "feedback-text is-incorrect";
+    nextWordBtnEl.hidden = false;
   }
 
   updateHud();
-  nextWordBtnEl.hidden = false;
+}
 }
 
 optionsGridEl.addEventListener("click", (event) => {
@@ -617,6 +628,7 @@ optionsGridEl.addEventListener("click", (event) => {
 });
 
 nextWordBtnEl.addEventListener("click", () => {
+  const isRestarting = currentQuestionIndex === translationQuestions.length - 1 && destinationReached;
   bridge.active = false;
   bridge.progress = 0;
   destinationReached = false;
@@ -624,8 +636,18 @@ nextWordBtnEl.addEventListener("click", () => {
   player.y = 342;
   player.vx = 0;
   player.vy = 0;
-  currentQuestionIndex = (currentQuestionIndex + 1) % translationQuestions.length;
-  level = currentQuestionIndex + 1;
+
+  if (isRestarting) {
+    currentQuestionIndex = 0;
+    score = 0;
+    correctCount = 0;
+    incorrectCount = 0;
+    timeRemaining = INITIAL_TIME_SECONDS;
+  } else {
+    currentQuestionIndex = (currentQuestionIndex + 1) % translationQuestions.length;
+  }
+
+  level = 1;
   updateHud();
   loadQuestion(currentQuestionIndex);
 });

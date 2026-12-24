@@ -36,6 +36,15 @@ const bridge = {
   height: 18
 };
 
+const destinationGoal = {
+  x: 880,
+  y: 318,
+  width: 44,
+  height: 72
+};
+
+let destinationReached = false;
+
 const player = {
   x: 120,
   y: 342,
@@ -104,6 +113,15 @@ function handleKeyUp(event) {
       keys.jump = false;
       break;
   }
+}
+
+function rectsOverlap(a, b) {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
 }
 
 function updatePlayer(dt) {
@@ -176,6 +194,14 @@ function updatePlayer(dt) {
     player.vy = 0;
     player.onGround = false;
   }
+
+  // Detect when the player reaches the destination goal
+  if (!destinationReached && rectsOverlap(player, destinationGoal)) {
+    destinationReached = true;
+    feedbackTextEl.textContent = "Awesome! You crossed the bridge and reached the destination!";
+    feedbackTextEl.className = "feedback-text is-correct";
+    nextWordBtnEl.hidden = false;
+  }
 }
 
 function drawScene(width, height) {
@@ -212,7 +238,7 @@ function drawScene(width, height) {
   drawTree(115, 390, 1);
   drawTree(220, 390, 0.78);
   drawTree(775, 390, 0.85);
-  drawTree(885, 390, 1.05);
+  drawDestinationFlag();
 
   drawPlayer();
 
@@ -363,6 +389,25 @@ function drawEducationalSymbol(symbol, x, y, bgColor) {
   ctx.textBaseline = "middle";
   ctx.fillText(symbol, 0, 1);
 
+  ctx.restore();
+}
+
+function drawDestinationFlag() {
+  const { x, y, height } = destinationGoal;
+
+  ctx.save();
+  // Flagpole
+  ctx.fillStyle = "#457b9d";
+  ctx.fillRect(x + 6, y, 6, height);
+
+  // Flag banner
+  ctx.fillStyle = destinationReached ? "#2a9d8f" : "#f4a261";
+  ctx.beginPath();
+  ctx.moveTo(x + 12, y + 4);
+  ctx.lineTo(x + 44, y + 18);
+  ctx.lineTo(x + 12, y + 32);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 }
 
@@ -519,6 +564,11 @@ optionsGridEl.addEventListener("click", (event) => {
 nextWordBtnEl.addEventListener("click", () => {
   bridge.active = false;
   bridge.progress = 0;
+  destinationReached = false;
+  player.x = 120;
+  player.y = 342;
+  player.vx = 0;
+  player.vy = 0;
   currentQuestionIndex = (currentQuestionIndex + 1) % translationQuestions.length;
   loadQuestion(currentQuestionIndex);
 });

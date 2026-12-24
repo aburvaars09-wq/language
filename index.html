@@ -41,6 +41,24 @@
 
     <main class="canvas-stage">
       <canvas id="gameCanvas" role="img" aria-label="A peaceful illustrated bridge across a river, ready for a language adventure"></canvas>
+
+      <div class="start-overlay" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+        <div class="start-card">
+          <span class="title-badge">EDUCATIONAL ADVENTURE</span>
+          <h2 class="start-title" id="startTitle">LANGUAGE BRIDGE</h2>
+          <p class="start-objective">Translate words to activate bridges and cross to the destination flag!</p>
+
+          <div class="start-actions">
+            <button type="button" class="start-btn play-btn" id="playBtn">Play</button>
+            <button type="button" class="start-btn instructions-btn" id="instructionsBtn" aria-expanded="false">Instructions</button>
+          </div>
+
+          <div class="instructions-box" id="instructionsBox" hidden>
+            <p><strong>Objective:</strong> Choose the correct English translation for each word to build the bridge across the river.</p>
+            <p><strong>Controls:</strong> Move with <strong>Arrow Keys</strong> or <strong>A / D</strong>. Jump with <strong>Space</strong>, <strong>W</strong>, or <strong>Up Arrow</strong>.</p>
+          </div>
+        </div>
+      </div>
     </main>
 
     <section class="translation-panel" aria-label="Translation challenge">

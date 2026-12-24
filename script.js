@@ -12,7 +12,14 @@ const hudTimerEl = document.getElementById("hudTimer");
 const hudCorrectEl = document.getElementById("hudCorrect");
 const hudIncorrectEl = document.getElementById("hudIncorrect");
 
+const startOverlayEl = document.getElementById("startOverlay");
+const playBtnEl = document.getElementById("playBtn");
+const instructionsBtnEl = document.getElementById("instructionsBtn");
+const instructionsBoxEl = document.getElementById("instructionsBox");
+
 const INITIAL_TIME_SECONDS = 60;
+
+let gameStarted = false;
 
 let level = 1;
 let score = 0;
@@ -541,9 +548,12 @@ function gameLoop(timestamp) {
   const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
   lastTime = timestamp;
 
-  updateTimer(dt);
-  updateBridge(dt);
-  updatePlayer(dt);
+  if (gameStarted) {
+    updateTimer(dt);
+    updateBridge(dt);
+    updatePlayer(dt);
+  }
+
   drawScene(canvasWidth, canvasHeight);
 
   requestAnimationFrame(gameLoop);
@@ -618,6 +628,17 @@ nextWordBtnEl.addEventListener("click", () => {
   level = currentQuestionIndex + 1;
   updateHud();
   loadQuestion(currentQuestionIndex);
+});
+
+playBtnEl.addEventListener("click", () => {
+  gameStarted = true;
+  startOverlayEl.hidden = true;
+});
+
+instructionsBtnEl.addEventListener("click", () => {
+  const isHidden = instructionsBoxEl.hidden;
+  instructionsBoxEl.hidden = !isHidden;
+  instructionsBtnEl.setAttribute("aria-expanded", String(isHidden));
 });
 
 window.addEventListener("keydown", handleKeyDown);

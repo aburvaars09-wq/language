@@ -143,6 +143,7 @@ body {
 }
 
 .canvas-stage {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -308,4 +309,101 @@ body {
   .options-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.start-overlay {
+  position: absolute;
+  inset: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(24, 52, 70, 0.45);
+  backdrop-filter: blur(6px);
+  z-index: 10;
+}
+
+.start-overlay[hidden] {
+  display: none;
+}
+
+.start-card {
+  width: min(460px, 100%);
+  padding: 24px 22px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid var(--frame-border);
+  box-shadow: 0 18px 36px rgba(24, 52, 70, 0.22);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.start-title {
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink-primary);
+}
+
+.start-objective {
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.start-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.start-btn {
+  padding: 10px 22px;
+  border: none;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.start-btn:hover {
+  transform: translateY(-2px);
+}
+
+.play-btn {
+  background: linear-gradient(135deg, var(--accent-teal), var(--accent-indigo));
+  color: #ffffff;
+}
+
+.instructions-btn {
+  background: #eaf4f8;
+  color: var(--ink-primary);
+  border: 2px solid #c9e0ec;
+}
+
+.instructions-box {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f4f9fc;
+  border: 1px solid #d5e6ef;
+  text-align: left;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.instructions-box[hidden] {
+  display: none;
 }

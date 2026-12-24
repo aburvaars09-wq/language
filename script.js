@@ -12,6 +12,7 @@ const hudScoreEl = document.getElementById("hudScore");
 const hudTimerEl = document.getElementById("hudTimer");
 const hudCorrectEl = document.getElementById("hudCorrect");
 const hudIncorrectEl = document.getElementById("hudIncorrect");
+const hudResourcesEl = document.getElementById("hudResources");
 
 const startOverlayEl = document.getElementById("startOverlay");
 const playBtnEl = document.getElementById("playBtn");
@@ -28,6 +29,9 @@ const timeUpOverlayEl = document.getElementById("timeUpOverlay");
 const restartBtnEl = document.getElementById("restartBtn");
 
 const INITIAL_TIME_SECONDS = 60;
+const LEVEL2_MAX_RESOURCES = 4;
+
+let remainingResources = LEVEL2_MAX_RESOURCES;
 
 let gameStarted = false;
 
@@ -654,6 +658,7 @@ function updateHud() {
   hudScoreEl.textContent = String(score);
   hudCorrectEl.textContent = String(correctCount);
   hudIncorrectEl.textContent = String(incorrectCount);
+  hudResourcesEl.textContent = level === 2 ? String(remainingResources) : "-";
 
   const minutes = Math.floor(timeRemaining / 60);
   const seconds = timeRemaining % 60;
@@ -718,7 +723,16 @@ function loadQuestion(index) {
 
 function handleAnswerSelection(selectedIndex) {
   if (hasAnswered) return;
+  if (level === 2 && remainingResources <= 0) {
+    feedbackTextEl.textContent = "Out of resources! No more bridge activations left.";
+    feedbackTextEl.className = "feedback-text is-incorrect";
+    return;
+  }
+
   hasAnswered = true;
+  if (level === 2) {
+    remainingResources = Math.max(0, remainingResources - 1);
+  }
 
   const question = translationQuestions[currentQuestionIndex];
   const buttons = optionsGridEl.querySelectorAll(".option-btn");
@@ -790,6 +804,7 @@ continueLevel2BtnEl.addEventListener("click", () => {
   levelCompleteOverlayEl.hidden = true;
   level = 2;
   completedQuestions = 0;
+  remainingResources = LEVEL2_MAX_RESOURCES;
   level2Switches.forEach((sw) => {
     sw.activated = false;
   });
@@ -817,6 +832,7 @@ restartBtnEl.addEventListener("click", () => {
   correctCount = 0;
   incorrectCount = 0;
   completedQuestions = 0;
+  remainingResources = LEVEL2_MAX_RESOURCES;
   currentQuestionIndex = 0;
   timeRemaining = INITIAL_TIME_SECONDS;
   timerAccumulator = 0;

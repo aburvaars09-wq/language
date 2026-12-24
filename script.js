@@ -27,6 +27,15 @@ const platforms = [
   { x: 690, y: 390, width: 270, height: 210 }
 ];
 
+const bridge = {
+  active: false,
+  progress: 0,
+  startX: 310,
+  endX: 690,
+  y: 390,
+  height: 18
+};
+
 const player = {
   x: 120,
   y: 342,
@@ -131,7 +140,17 @@ function updatePlayer(dt) {
   player.y += player.vy * dt;
   player.onGround = false;
 
-  for (const platform of platforms) {
+  const walkableSurfaces = [...platforms];
+  if (bridge.active && bridge.progress >= 0.95) {
+    walkableSurfaces.push({
+      x: bridge.startX,
+      y: bridge.y,
+      width: bridge.endX - bridge.startX,
+      height: bridge.height
+    });
+  }
+
+  for (const platform of walkableSurfaces) {
     const withinX =
       player.x + player.width > platform.x &&
       player.x < platform.x + platform.width;
@@ -187,6 +206,7 @@ function drawScene(width, height) {
   drawPlatform(40, 390, 270, 210, "#5ca46c", "#7a5b47");
   drawPlatform(690, 390, 270, 210, "#5ca46c", "#7a5b47");
   drawBridgeSpace(310, 690, 396);
+  drawBridge();
 
   // Decorative trees on both platforms
   drawTree(115, 390, 1);
@@ -392,10 +412,51 @@ function drawPlayer() {
   ctx.restore();
 }
 
+function updateBridge(dt) {
+  if (bridge.active && bridge.progress < 1) {
+    bridge.progress = Math.min(1, bridge.progress + dt * 1.8);
+  }
+}
+
+function drawBridge() {
+  if (!bridge.active || bridge.progress <= 0) return;
+
+  const totalWidth = bridge.endX - bridge.startX;
+  const currentWidth = totalWidth * bridge.progress;
+
+  ctx.save();
+
+  // Bridge deck
+  ctx.fillStyle = "#c68b59";
+  ctx.fillRect(bridge.startX, bridge.y, currentWidth, bridge.height);
+
+  // Wooden plank dividers
+  ctx.strokeStyle = "#8c5a32";
+  ctx.lineWidth = 2;
+  const plankSpacing = 24;
+  for (let px = bridge.startX + plankSpacing; px < bridge.startX + currentWidth; px += plankSpacing) {
+    ctx.beginPath();
+    ctx.moveTo(px, bridge.y);
+    ctx.lineTo(px, bridge.y + bridge.height);
+    ctx.stroke();
+  }
+
+  // Top handrail
+  ctx.strokeStyle = "#f4a261";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(bridge.startX, bridge.y - 12);
+  ctx.lineTo(bridge.startX + currentWidth, bridge.y - 12);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
 function gameLoop(timestamp) {
   const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
   lastTime = timestamp;
 
+  updateBridge(dt);
   updatePlayer(dt);
   drawScene(canvasWidth, canvasHeight);
 
@@ -437,7 +498,8 @@ function handleAnswerSelection(selectedIndex) {
   });
 
   if (isCorrect) {
-    feedbackTextEl.textContent = `Correct! "${question.source}" means "${question.options[question.correctIndex]}".`;
+    bridge.active = true;
+    feedbackTextEl.textContent = `Correct! "${question.source}" means "${question.options[question.correctIndex]}". Cross the bridge!`;
     feedbackTextEl.className = "feedback-text is-correct";
   } else {
     feedbackTextEl.textContent = `Not quite! "${question.source}" means "${question.options[question.correctIndex]}".`;
@@ -455,6 +517,8 @@ optionsGridEl.addEventListener("click", (event) => {
 });
 
 nextWordBtnEl.addEventListener("click", () => {
+  bridge.active = false;
+  bridge.progress = 0;
   currentQuestionIndex = (currentQuestionIndex + 1) % translationQuestions.length;
   loadQuestion(currentQuestionIndex);
 });

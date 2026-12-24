@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Language Bridge</title>
+  <meta name="description" content="A welcoming canvas adventure for exploring language and words.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-shell">
+    <header class="game-header">
+      <div class="title-group">
+        <span class="title-badge" aria-hidden="true">ADVENTURE</span>
+        <h1 class="game-title">LANGUAGE BRIDGE</h1>
+      </div>
+
+      <section class="hud-bar" aria-label="Game status">
+        <div class="hud-item hud-level">
+          <span class="hud-label">Level</span>
+          <span class="hud-value" id="hudLevel">1</span>
+        </div>
+        <div class="hud-item hud-score">
+          <span class="hud-label">Score</span>
+          <span class="hud-value" id="hudScore">0</span>
+        </div>
+        <div class="hud-item hud-timer">
+          <span class="hud-label">Time</span>
+          <span class="hud-value" id="hudTimer">00:00</span>
+        </div>
+        <div class="hud-item hud-resources">
+          <span class="hud-label">Resources</span>
+          <span class="hud-value" id="hudResources">0</span>
+        </div>
+      </section>
+    </header>
+
+    <main class="canvas-stage">
+      <canvas id="gameCanvas" role="img" aria-label="A peaceful illustrated bridge across a river, ready for a language adventure"></canvas>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>

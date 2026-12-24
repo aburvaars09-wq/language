@@ -195,6 +195,10 @@ body {
   }
 }
 
+.translation-panel[hidden] {
+  display: none;
+}
+
 .translation-panel {
   display: flex;
   flex-direction: column;
@@ -406,4 +410,21 @@ body {
 
 .instructions-box[hidden] {
   display: none;
+}
+
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.summary-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: #f4f9fc;
+  border: 1px solid #d5e6ef;
 }

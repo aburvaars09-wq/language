@@ -59,9 +59,48 @@
           </div>
         </div>
       </div>
+
+      <div class="start-overlay" id="levelCompleteOverlay" role="dialog" aria-modal="true" aria-labelledby="completeTitle" hidden>
+        <div class="start-card">
+          <span class="title-badge">LEVEL COMPLETE</span>
+          <h2 class="start-title" id="completeTitle">LEVEL 1 COMPLETED</h2>
+          <p class="start-objective">Great job translating words and crossing every bridge.</p>
+
+          <div class="summary-stats">
+            <div class="summary-stat">
+              <span class="hud-label">Final Score</span>
+              <span class="hud-value" id="completeScore">0</span>
+            </div>
+            <div class="summary-stat">
+              <span class="hud-label">Correct</span>
+              <span class="hud-value" id="completeCorrect">0</span>
+            </div>
+            <div class="summary-stat">
+              <span class="hud-label">Incorrect</span>
+              <span class="hud-value" id="completeIncorrect">0</span>
+            </div>
+          </div>
+
+          <div class="start-actions">
+            <button type="button" class="start-btn play-btn" id="continueLevel2Btn">NEXT LEVEL</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="start-overlay" id="timeUpOverlay" role="dialog" aria-modal="true" aria-labelledby="timeUpTitle" hidden>
+        <div class="start-card">
+          <span class="title-badge">GAME OVER</span>
+          <h2 class="start-title" id="timeUpTitle">TIME UP!</h2>
+          <p class="start-objective">Time ran out before you finished the bridge. Try again!</p>
+
+          <div class="start-actions">
+            <button type="button" class="start-btn play-btn" id="restartBtn">RESTART</button>
+          </div>
+        </div>
+      </div>
     </main>
 
-    <section class="translation-panel" aria-label="Translation challenge">
+    <section class="translation-panel" id="translationPanel" aria-label="Translation challenge" hidden>
       <div class="prompt-box">
         <span class="prompt-label">Translate this word:</span>
         <span class="source-word" id="sourceWord">Hola</span>

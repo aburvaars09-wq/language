@@ -5,6 +5,7 @@ const sourceWordEl = document.getElementById("sourceWord");
 const optionsGridEl = document.getElementById("optionsGrid");
 const feedbackTextEl = document.getElementById("feedbackText");
 const nextWordBtnEl = document.getElementById("nextWordBtn");
+const translationPanelEl = document.getElementById("translationPanel");
 
 const hudLevelEl = document.getElementById("hudLevel");
 const hudScoreEl = document.getElementById("hudScore");
@@ -16,6 +17,15 @@ const startOverlayEl = document.getElementById("startOverlay");
 const playBtnEl = document.getElementById("playBtn");
 const instructionsBtnEl = document.getElementById("instructionsBtn");
 const instructionsBoxEl = document.getElementById("instructionsBox");
+
+const levelCompleteOverlayEl = document.getElementById("levelCompleteOverlay");
+const completeScoreEl = document.getElementById("completeScore");
+const completeCorrectEl = document.getElementById("completeCorrect");
+const completeIncorrectEl = document.getElementById("completeIncorrect");
+const continueLevel2BtnEl = document.getElementById("continueLevel2Btn");
+
+const timeUpOverlayEl = document.getElementById("timeUpOverlay");
+const restartBtnEl = document.getElementById("restartBtn");
 
 const INITIAL_TIME_SECONDS = 60;
 
@@ -38,6 +48,7 @@ const translationQuestions = [
 ];
 
 let currentQuestionIndex = 0;
+let completedQuestions = 0;
 let hasAnswered = false;
 
 const WORLD_WIDTH = 1000;
@@ -105,15 +116,18 @@ function handleKeyDown(event) {
   switch (event.code) {
     case "ArrowLeft":
     case "KeyA":
+      if (event.code === "ArrowLeft") event.preventDefault();
       keys.left = true;
       break;
     case "ArrowRight":
     case "KeyD":
+      if (event.code === "ArrowRight") event.preventDefault();
       keys.right = true;
       break;
     case "ArrowUp":
     case "KeyW":
     case "Space":
+      if (event.code === "ArrowUp" || event.code === "Space") event.preventDefault();
       keys.jump = true;
       break;
   }
@@ -147,6 +161,13 @@ function rectsOverlap(a, b) {
 }
 
 function updatePlayer(dt) {
+  if (destinationReached) {
+    player.vx = 0;
+    player.vy = 0;
+    player.onGround = true;
+    return;
+  }
+
   // Horizontal movement
   if (keys.left && !keys.right) {
     player.vx = -player.speed;
@@ -220,20 +241,29 @@ function updatePlayer(dt) {
   // Detect when the player reaches the destination goal
   if (!destinationReached && rectsOverlap(player, destinationGoal)) {
     destinationReached = true;
+    player.vx = 0;
+    player.vy = 0;
+    player.onGround = true;
+    player.y = platforms[1].y - player.height;
     score += 20;
     updateHud();
 
-    const isFinalChallenge = currentQuestionIndex === translationQuestions.length - 1;
-    if (isFinalChallenge) {
-      feedbackTextEl.textContent = `Level 1 Complete! Final Score: ${score}. Press Play Again to replay!`;
-      nextWordBtnEl.textContent = "Play Again";
+    const isLevelComplete = completedQuestions >= translationQuestions.length;
+    if (isLevelComplete) {
+      completeScoreEl.textContent = String(score);
+      completeCorrectEl.textContent = String(correctCount);
+      completeIncorrectEl.textContent = String(incorrectCount);
+      levelCompleteOverlayEl.hidden = false;
+      gameStarted = false;
+      feedbackTextEl.textContent = `LEVEL 1 COMPLETED! Final Score: ${score}.`;
+      nextWordBtnEl.hidden = true;
     } else {
       feedbackTextEl.textContent = "Awesome! You crossed the bridge! Click Next Word for the next challenge.";
       nextWordBtnEl.textContent = "Next Word";
+      nextWordBtnEl.hidden = false;
     }
 
     feedbackTextEl.className = "feedback-text is-correct";
-    nextWordBtnEl.hidden = false;
   }
 }
 
@@ -550,6 +580,17 @@ function updateTimer(dt) {
     timerAccumulator -= elapsedSeconds;
     timeRemaining = Math.max(0, timeRemaining - elapsedSeconds);
     updateHud();
+
+    if (timeRemaining <= 0) {
+      gameStarted = false;
+      player.vx = 0;
+      player.vy = 0;
+      nextWordBtnEl.hidden = true;
+      optionsGridEl.querySelectorAll(".option-btn").forEach((btn) => {
+        btn.disabled = true;
+      });
+      timeUpOverlayEl.hidden = false;
+    }
   }
 }
 
@@ -607,6 +648,7 @@ function handleAnswerSelection(selectedIndex) {
     bridge.active = true;
     score += 10;
     correctCount += 1;
+    completedQuestions += 1;
     feedbackTextEl.textContent = `Correct! "${question.source}" = "${question.options[question.correctIndex]}". Walk across the bridge to the flag!`;
     feedbackTextEl.className = "feedback-text is-correct";
   } else {
@@ -618,7 +660,6 @@ function handleAnswerSelection(selectedIndex) {
 
   updateHud();
 }
-}
 
 optionsGridEl.addEventListener("click", (event) => {
   const button = event.target.closest(".option-btn");
@@ -628,7 +669,8 @@ optionsGridEl.addEventListener("click", (event) => {
 });
 
 nextWordBtnEl.addEventListener("click", () => {
-  const isRestarting = currentQuestionIndex === translationQuestions.length - 1 && destinationReached;
+  if (completedQuestions >= translationQuestions.length) return;
+
   bridge.active = false;
   bridge.progress = 0;
   destinationReached = false;
@@ -637,16 +679,7 @@ nextWordBtnEl.addEventListener("click", () => {
   player.vx = 0;
   player.vy = 0;
 
-  if (isRestarting) {
-    currentQuestionIndex = 0;
-    score = 0;
-    correctCount = 0;
-    incorrectCount = 0;
-    timeRemaining = INITIAL_TIME_SECONDS;
-  } else {
-    currentQuestionIndex = (currentQuestionIndex + 1) % translationQuestions.length;
-  }
-
+  currentQuestionIndex = (currentQuestionIndex + 1) % translationQuestions.length;
   level = 1;
   updateHud();
   loadQuestion(currentQuestionIndex);
@@ -655,12 +688,57 @@ nextWordBtnEl.addEventListener("click", () => {
 playBtnEl.addEventListener("click", () => {
   gameStarted = true;
   startOverlayEl.hidden = true;
+  translationPanelEl.hidden = false;
 });
 
 instructionsBtnEl.addEventListener("click", () => {
   const isHidden = instructionsBoxEl.hidden;
   instructionsBoxEl.hidden = !isHidden;
   instructionsBtnEl.setAttribute("aria-expanded", String(isHidden));
+});
+
+continueLevel2BtnEl.addEventListener("click", () => {
+  levelCompleteOverlayEl.hidden = true;
+  level = 2;
+  completedQuestions = 0;
+  bridge.active = false;
+  bridge.progress = 0;
+  destinationReached = false;
+  player.x = 120;
+  player.y = 342;
+  player.vx = 0;
+  player.vy = 0;
+  currentQuestionIndex = 0;
+  timeRemaining = INITIAL_TIME_SECONDS;
+  gameStarted = true;
+  updateHud();
+  loadQuestion(currentQuestionIndex);
+});
+
+restartBtnEl.addEventListener("click", () => {
+  timeUpOverlayEl.hidden = true;
+  level = 1;
+  score = 0;
+  correctCount = 0;
+  incorrectCount = 0;
+  completedQuestions = 0;
+  currentQuestionIndex = 0;
+  timeRemaining = INITIAL_TIME_SECONDS;
+  timerAccumulator = 0;
+  bridge.active = false;
+  bridge.progress = 0;
+  destinationReached = false;
+  player.x = 120;
+  player.y = 342;
+  player.vx = 0;
+  player.vy = 0;
+  player.onGround = false;
+  keys.left = false;
+  keys.right = false;
+  keys.jump = false;
+  gameStarted = true;
+  updateHud();
+  loadQuestion(currentQuestionIndex);
 });
 
 window.addEventListener("keydown", handleKeyDown);

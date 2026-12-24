@@ -55,10 +55,27 @@ const WORLD_WIDTH = 1000;
 const WORLD_HEIGHT = 600;
 const GRAVITY = 1500;
 
-const platforms = [
+const level1Platforms = [
   { x: 40, y: 390, width: 270, height: 210 },
   { x: 690, y: 390, width: 270, height: 210 }
 ];
+
+const level2Platforms = [
+  { x: 30, y: 360, width: 200, height: 240 },
+  { x: 410, y: 360, width: 160, height: 240 },
+  { x: 750, y: 360, width: 220, height: 240 }
+];
+
+const level1Destination = { x: 880, y: 318, width: 44, height: 72 };
+const level2Destination = { x: 895, y: 288, width: 44, height: 72 };
+
+function getActivePlatforms() {
+  return level === 2 ? level2Platforms : level1Platforms;
+}
+
+function getActiveDestination() {
+  return level === 2 ? level2Destination : level1Destination;
+}
 
 const bridge = {
   active: false,
@@ -67,13 +84,6 @@ const bridge = {
   endX: 690,
   y: 390,
   height: 18
-};
-
-const destinationGoal = {
-  x: 880,
-  y: 318,
-  width: 44,
-  height: 72
 };
 
 let destinationReached = false;
@@ -201,7 +211,7 @@ function updatePlayer(dt) {
   player.y += player.vy * dt;
   player.onGround = false;
 
-  const walkableSurfaces = [...platforms];
+  const walkableSurfaces = [...getActivePlatforms()];
   if (bridge.active && bridge.progress >= 0.95) {
     walkableSurfaces.push({
       x: bridge.startX,
@@ -239,12 +249,14 @@ function updatePlayer(dt) {
   }
 
   // Detect when the player reaches the destination goal
-  if (!destinationReached && rectsOverlap(player, destinationGoal)) {
+  const activeGoal = getActiveDestination();
+  if (!destinationReached && rectsOverlap(player, activeGoal)) {
     destinationReached = true;
     player.vx = 0;
     player.vy = 0;
     player.onGround = true;
-    player.y = platforms[1].y - player.height;
+    const activePlatforms = getActivePlatforms();
+    player.y = activePlatforms[activePlatforms.length - 1].y - player.height;
     score += 20;
     updateHud();
 
@@ -291,16 +303,26 @@ function drawScene(width, height) {
   drawClouds();
   drawEducationalSymbols();
 
-  // Starting platform (left) and destination platform (right) with a gap for the bridge
-  drawPlatform(40, 390, 270, 210, "#5ca46c", "#7a5b47");
-  drawPlatform(690, 390, 270, 210, "#5ca46c", "#7a5b47");
-  drawBridgeSpace(310, 690, 396);
-  drawBridge();
+  // Draw active level platforms, bridge space, and decorative trees
+  const activePlatforms = getActivePlatforms();
+  activePlatforms.forEach((platform) => {
+    drawPlatform(platform.x, platform.y, platform.width, platform.height, "#5ca46c", "#7a5b47");
+  });
 
-  // Decorative trees on both platforms
-  drawTree(115, 390, 1);
-  drawTree(220, 390, 0.78);
-  drawTree(775, 390, 0.85);
+  if (level === 2) {
+    drawBridgeSpace(230, 410, 366);
+    drawBridgeSpace(570, 750, 366);
+    drawTree(95, 360, 0.9);
+    drawTree(490, 360, 0.8);
+    drawTree(815, 360, 0.95);
+  } else {
+    drawBridgeSpace(310, 690, 396);
+    drawTree(115, 390, 1);
+    drawTree(220, 390, 0.78);
+    drawTree(775, 390, 0.85);
+  }
+
+  drawBridge();
   drawDestinationFlag();
 
   drawPlayer();
@@ -456,7 +478,7 @@ function drawEducationalSymbol(symbol, x, y, bgColor) {
 }
 
 function drawDestinationFlag() {
-  const { x, y, height } = destinationGoal;
+  const { x, y, height } = getActiveDestination();
 
   ctx.save();
   // Flagpole
@@ -703,9 +725,12 @@ continueLevel2BtnEl.addEventListener("click", () => {
   completedQuestions = 0;
   bridge.active = false;
   bridge.progress = 0;
+  bridge.startX = 230;
+  bridge.endX = 410;
+  bridge.y = 360;
   destinationReached = false;
-  player.x = 120;
-  player.y = 342;
+  player.x = 90;
+  player.y = 312;
   player.vx = 0;
   player.vy = 0;
   currentQuestionIndex = 0;

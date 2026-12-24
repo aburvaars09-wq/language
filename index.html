@@ -38,6 +38,24 @@
     <main class="canvas-stage">
       <canvas id="gameCanvas" role="img" aria-label="A peaceful illustrated bridge across a river, ready for a language adventure"></canvas>
     </main>
+
+    <section class="translation-panel" aria-label="Translation challenge">
+      <div class="prompt-box">
+        <span class="prompt-label">Translate this word:</span>
+        <span class="source-word" id="sourceWord">Hola</span>
+      </div>
+
+      <div class="options-grid" id="optionsGrid">
+        <button type="button" class="option-btn" data-index="0">Hello</button>
+        <button type="button" class="option-btn" data-index="1">Water</button>
+        <button type="button" class="option-btn" data-index="2">Book</button>
+      </div>
+
+      <div class="feedback-row">
+        <p class="feedback-text" id="feedbackText" aria-live="polite">Choose the correct translation to build your bridge!</p>
+        <button type="button" class="next-btn" id="nextWordBtn" hidden>Next Word</button>
+      </div>
+    </section>
   </div>
   <script src="script.js"></script>
 </body>

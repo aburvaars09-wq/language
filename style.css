@@ -181,3 +181,119 @@ body {
     border-radius: 16px;
   }
 }
+
+.translation-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 12px 18px;
+  background: var(--surface-card);
+  border: 2px solid var(--frame-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(24, 52, 70, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+.prompt-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.prompt-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.source-word {
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent-indigo), var(--accent-teal));
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.option-btn {
+  padding: 10px 14px;
+  border: 2px solid #d5e6ef;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.option-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--accent-indigo);
+}
+
+.option-btn:disabled {
+  cursor: default;
+}
+
+.option-btn.is-correct {
+  background: #d8f3dc;
+  border-color: var(--accent-teal);
+  color: #14532d;
+}
+
+.option-btn.is-incorrect {
+  background: #fde2e1;
+  border-color: var(--accent-coral);
+  color: #7f1d1d;
+}
+
+.feedback-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+}
+
+.feedback-text {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.feedback-text.is-correct {
+  color: #1b6b5c;
+}
+
+.feedback-text.is-incorrect {
+  color: #c0392b;
+}
+
+.next-btn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent-gold);
+  color: #183446;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+}

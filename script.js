@@ -1,6 +1,23 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+const sourceWordEl = document.getElementById("sourceWord");
+const optionsGridEl = document.getElementById("optionsGrid");
+const feedbackTextEl = document.getElementById("feedbackText");
+const nextWordBtnEl = document.getElementById("nextWordBtn");
+
+const translationQuestions = [
+  { source: "Hola", options: ["Hello", "Water", "Book"], correctIndex: 0 },
+  { source: "Agua", options: ["Sun", "Water", "House"], correctIndex: 1 },
+  { source: "Libro", options: ["Friend", "Tree", "Book"], correctIndex: 2 },
+  { source: "Sol", options: ["Sun", "Moon", "River"], correctIndex: 0 },
+  { source: "Casa", options: ["Bridge", "House", "Cloud"], correctIndex: 1 },
+  { source: "Amigo", options: ["Apple", "School", "Friend"], correctIndex: 2 }
+];
+
+let currentQuestionIndex = 0;
+let hasAnswered = false;
+
 const WORLD_WIDTH = 1000;
 const WORLD_HEIGHT = 600;
 const GRAVITY = 1500;
@@ -385,10 +402,68 @@ function gameLoop(timestamp) {
   requestAnimationFrame(gameLoop);
 }
 
+function loadQuestion(index) {
+  const question = translationQuestions[index];
+  hasAnswered = false;
+
+  sourceWordEl.textContent = question.source;
+  feedbackTextEl.textContent = "Choose the correct translation to build your bridge!";
+  feedbackTextEl.className = "feedback-text";
+  nextWordBtnEl.hidden = true;
+
+  const buttons = optionsGridEl.querySelectorAll(".option-btn");
+  buttons.forEach((button, idx) => {
+    button.textContent = question.options[idx];
+    button.disabled = false;
+    button.className = "option-btn";
+  });
+}
+
+function handleAnswerSelection(selectedIndex) {
+  if (hasAnswered) return;
+  hasAnswered = true;
+
+  const question = translationQuestions[currentQuestionIndex];
+  const buttons = optionsGridEl.querySelectorAll(".option-btn");
+  const isCorrect = selectedIndex === question.correctIndex;
+
+  buttons.forEach((button, idx) => {
+    button.disabled = true;
+    if (idx === question.correctIndex) {
+      button.classList.add("is-correct");
+    } else if (idx === selectedIndex && !isCorrect) {
+      button.classList.add("is-incorrect");
+    }
+  });
+
+  if (isCorrect) {
+    feedbackTextEl.textContent = `Correct! "${question.source}" means "${question.options[question.correctIndex]}".`;
+    feedbackTextEl.className = "feedback-text is-correct";
+  } else {
+    feedbackTextEl.textContent = `Not quite! "${question.source}" means "${question.options[question.correctIndex]}".`;
+    feedbackTextEl.className = "feedback-text is-incorrect";
+  }
+
+  nextWordBtnEl.hidden = false;
+}
+
+optionsGridEl.addEventListener("click", (event) => {
+  const button = event.target.closest(".option-btn");
+  if (!button) return;
+  const selectedIndex = Number(button.dataset.index);
+  handleAnswerSelection(selectedIndex);
+});
+
+nextWordBtnEl.addEventListener("click", () => {
+  currentQuestionIndex = (currentQuestionIndex + 1) % translationQuestions.length;
+  loadQuestion(currentQuestionIndex);
+});
+
 window.addEventListener("keydown", handleKeyDown);
 window.addEventListener("keyup", handleKeyUp);
 window.addEventListener("resize", resizeCanvas);
 
+loadQuestion(currentQuestionIndex);
 resizeCanvas();
 requestAnimationFrame((timestamp) => {
   lastTime = timestamp;

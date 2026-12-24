@@ -29,7 +29,7 @@ const timeUpOverlayEl = document.getElementById("timeUpOverlay");
 const restartBtnEl = document.getElementById("restartBtn");
 
 const INITIAL_TIME_SECONDS = 60;
-const LEVEL2_MAX_RESOURCES = 4;
+const LEVEL2_MAX_RESOURCES = 8;
 
 let remainingResources = LEVEL2_MAX_RESOURCES;
 
@@ -50,6 +50,21 @@ const translationQuestions = [
   { source: "Tree", options: ["மரம்", "பழம்", "பள்ளி"], correctIndex: 0 },
   { source: "Friend", options: ["வானம்", "நண்பன்", "கடல்"], correctIndex: 1 }
 ];
+
+const level2Questions = [
+  { source: "Moon", options: ["நிலா", "மழை", "பள்ளி"], correctIndex: 0 },
+  { source: "Flower", options: ["நதி", "பூ", "கடல்"], correctIndex: 1 },
+  { source: "Rain", options: ["வானம்", "பழம்", "மழை"], correctIndex: 2 },
+  { source: "River", options: ["நதி", "நிலா", "மரம்"], correctIndex: 0 },
+  { source: "Sky", options: ["கடல்", "வானம்", "வீடு"], correctIndex: 1 },
+  { source: "Fruit", options: ["பள்ளி", "சூரியன்", "பழம்"], correctIndex: 2 },
+  { source: "School", options: ["பள்ளி", "பூ", "தண்ணீர்"], correctIndex: 0 },
+  { source: "Sea", options: ["நண்பன்", "கடல்", "மழை"], correctIndex: 1 }
+];
+
+function getActiveQuestions() {
+  return level === 2 ? level2Questions : translationQuestions;
+}
 
 let currentQuestionIndex = 0;
 let completedQuestions = 0;
@@ -288,14 +303,15 @@ function updatePlayer(dt) {
     score += 20;
     updateHud();
 
-    const isLevelComplete = completedQuestions >= translationQuestions.length;
+    const activeQuestions = getActiveQuestions();
+    const isLevelComplete = completedQuestions >= activeQuestions.length;
     if (isLevelComplete) {
       completeScoreEl.textContent = String(score);
       completeCorrectEl.textContent = String(correctCount);
       completeIncorrectEl.textContent = String(incorrectCount);
       levelCompleteOverlayEl.hidden = false;
       gameStarted = false;
-      feedbackTextEl.textContent = `LEVEL 1 COMPLETED! Final Score: ${score}.`;
+      feedbackTextEl.textContent = `LEVEL ${level} COMPLETED! Final Score: ${score}.`;
       nextWordBtnEl.hidden = true;
     } else {
       feedbackTextEl.textContent = "Awesome! You crossed the bridge! Click Next Word for the next challenge.";
@@ -704,11 +720,12 @@ function gameLoop(timestamp) {
 }
 
 function loadQuestion(index) {
-  const question = translationQuestions[index];
+  const activeQuestions = getActiveQuestions();
+  const question = activeQuestions[index];
   hasAnswered = false;
 
   sourceWordEl.textContent = question.source;
-  feedbackTextEl.textContent = `Challenge ${index + 1} of ${translationQuestions.length}: Choose the Tamil translation to build the bridge!`;
+  feedbackTextEl.textContent = `Challenge ${index + 1} of ${activeQuestions.length}: Choose the Tamil translation to build the bridge!`;
   feedbackTextEl.className = "feedback-text";
   nextWordBtnEl.textContent = "Next Word";
   nextWordBtnEl.hidden = true;
@@ -734,7 +751,8 @@ function handleAnswerSelection(selectedIndex) {
     remainingResources = Math.max(0, remainingResources - 1);
   }
 
-  const question = translationQuestions[currentQuestionIndex];
+  const activeQuestions = getActiveQuestions();
+  const question = activeQuestions[currentQuestionIndex];
   const buttons = optionsGridEl.querySelectorAll(".option-btn");
   const isCorrect = selectedIndex === question.correctIndex;
 
@@ -772,18 +790,18 @@ optionsGridEl.addEventListener("click", (event) => {
 });
 
 nextWordBtnEl.addEventListener("click", () => {
-  if (completedQuestions >= translationQuestions.length) return;
+  const activeQuestions = getActiveQuestions();
+  if (completedQuestions >= activeQuestions.length) return;
 
   bridge.active = false;
   bridge.progress = 0;
   destinationReached = false;
-  player.x = 120;
-  player.y = 342;
+  player.x = level === 2 ? 90 : 120;
+  player.y = level === 2 ? 312 : 342;
   player.vx = 0;
   player.vy = 0;
 
-  currentQuestionIndex = (currentQuestionIndex + 1) % translationQuestions.length;
-  level = 1;
+  currentQuestionIndex = (currentQuestionIndex + 1) % activeQuestions.length;
   updateHud();
   loadQuestion(currentQuestionIndex);
 });

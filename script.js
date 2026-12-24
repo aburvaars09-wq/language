@@ -6,6 +6,21 @@ const optionsGridEl = document.getElementById("optionsGrid");
 const feedbackTextEl = document.getElementById("feedbackText");
 const nextWordBtnEl = document.getElementById("nextWordBtn");
 
+const hudLevelEl = document.getElementById("hudLevel");
+const hudScoreEl = document.getElementById("hudScore");
+const hudTimerEl = document.getElementById("hudTimer");
+const hudCorrectEl = document.getElementById("hudCorrect");
+const hudIncorrectEl = document.getElementById("hudIncorrect");
+
+const INITIAL_TIME_SECONDS = 60;
+
+let level = 1;
+let score = 0;
+let timeRemaining = INITIAL_TIME_SECONDS;
+let correctCount = 0;
+let incorrectCount = 0;
+let timerAccumulator = 0;
+
 const translationQuestions = [
   { source: "Hola", options: ["Hello", "Water", "Book"], correctIndex: 0 },
   { source: "Agua", options: ["Sun", "Water", "House"], correctIndex: 1 },
@@ -198,7 +213,9 @@ function updatePlayer(dt) {
   // Detect when the player reaches the destination goal
   if (!destinationReached && rectsOverlap(player, destinationGoal)) {
     destinationReached = true;
-    feedbackTextEl.textContent = "Awesome! You crossed the bridge and reached the destination!";
+    score += 20;
+    updateHud();
+    feedbackTextEl.textContent = "Awesome! You crossed the bridge and reached the destination! (+20 pts)";
     feedbackTextEl.className = "feedback-text is-correct";
     nextWordBtnEl.hidden = false;
   }
@@ -497,10 +514,34 @@ function drawBridge() {
   ctx.restore();
 }
 
+function updateHud() {
+  hudLevelEl.textContent = String(level);
+  hudScoreEl.textContent = String(score);
+  hudCorrectEl.textContent = String(correctCount);
+  hudIncorrectEl.textContent = String(incorrectCount);
+
+  const minutes = Math.floor(timeRemaining / 60);
+  const seconds = timeRemaining % 60;
+  hudTimerEl.textContent = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function updateTimer(dt) {
+  if (timeRemaining <= 0) return;
+
+  timerAccumulator += dt;
+  if (timerAccumulator >= 1) {
+    const elapsedSeconds = Math.floor(timerAccumulator);
+    timerAccumulator -= elapsedSeconds;
+    timeRemaining = Math.max(0, timeRemaining - elapsedSeconds);
+    updateHud();
+  }
+}
+
 function gameLoop(timestamp) {
   const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
   lastTime = timestamp;
 
+  updateTimer(dt);
   updateBridge(dt);
   updatePlayer(dt);
   drawScene(canvasWidth, canvasHeight);
@@ -544,13 +585,17 @@ function handleAnswerSelection(selectedIndex) {
 
   if (isCorrect) {
     bridge.active = true;
+    score += 10;
+    correctCount += 1;
     feedbackTextEl.textContent = `Correct! "${question.source}" means "${question.options[question.correctIndex]}". Cross the bridge!`;
     feedbackTextEl.className = "feedback-text is-correct";
   } else {
+    incorrectCount += 1;
     feedbackTextEl.textContent = `Not quite! "${question.source}" means "${question.options[question.correctIndex]}".`;
     feedbackTextEl.className = "feedback-text is-incorrect";
   }
 
+  updateHud();
   nextWordBtnEl.hidden = false;
 }
 
@@ -570,6 +615,8 @@ nextWordBtnEl.addEventListener("click", () => {
   player.vx = 0;
   player.vy = 0;
   currentQuestionIndex = (currentQuestionIndex + 1) % translationQuestions.length;
+  level = currentQuestionIndex + 1;
+  updateHud();
   loadQuestion(currentQuestionIndex);
 });
 
@@ -577,6 +624,7 @@ window.addEventListener("keydown", handleKeyDown);
 window.addEventListener("keyup", handleKeyUp);
 window.addEventListener("resize", resizeCanvas);
 
+updateHud();
 loadQuestion(currentQuestionIndex);
 resizeCanvas();
 requestAnimationFrame((timestamp) => {

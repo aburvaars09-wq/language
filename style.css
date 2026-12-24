@@ -109,11 +109,23 @@ body {
 }
 
 .hud-timer {
-  border-color: rgba(231, 111, 81, 0.35);
+  border-color: rgba(244, 162, 97, 0.45);
 }
 
-.hud-resources {
-  border-color: rgba(244, 162, 97, 0.45);
+.hud-correct {
+  border-color: rgba(42, 157, 143, 0.45);
+}
+
+.hud-correct .hud-value {
+  color: #1b6b5c;
+}
+
+.hud-incorrect {
+  border-color: rgba(231, 111, 81, 0.45);
+}
+
+.hud-incorrect .hud-value {
+  color: #c0392b;
 }
 
 .hud-label {

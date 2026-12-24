@@ -69,6 +69,10 @@ const level2Platforms = [
 const level1Destination = { x: 880, y: 318, width: 44, height: 72 };
 const level2Destination = { x: 895, y: 288, width: 44, height: 72 };
 
+const level2Switches = [
+  { id: "midSwitch", x: 474, y: 336, width: 32, height: 24, activated: false }
+];
+
 function getActivePlatforms() {
   return level === 2 ? level2Platforms : level1Platforms;
 }
@@ -221,6 +225,15 @@ function updatePlayer(dt) {
     });
   }
 
+  if (level === 2 && level2Switches[0].activated) {
+    walkableSurfaces.push({
+      x: 570,
+      y: 360,
+      width: 180,
+      height: 18
+    });
+  }
+
   for (const platform of walkableSurfaces) {
     const withinX =
       player.x + player.width > platform.x &&
@@ -246,6 +259,17 @@ function updatePlayer(dt) {
     player.vx = 0;
     player.vy = 0;
     player.onGround = false;
+  }
+
+  // Level 2 environmental switches
+  if (level === 2) {
+    for (const sw of level2Switches) {
+      if (!sw.activated && rectsOverlap(player, sw)) {
+        sw.activated = true;
+        feedbackTextEl.textContent = "Switch activated! The second bridge is now open!";
+        feedbackTextEl.className = "feedback-text is-correct";
+      }
+    }
   }
 
   // Detect when the player reaches the destination goal
@@ -315,6 +339,8 @@ function drawScene(width, height) {
     drawTree(95, 360, 0.9);
     drawTree(490, 360, 0.8);
     drawTree(815, 360, 0.95);
+    drawLevel2Switches();
+    drawSecondBridge();
   } else {
     drawBridgeSpace(310, 690, 396);
     drawTree(115, 390, 1);
@@ -474,6 +500,47 @@ function drawEducationalSymbol(symbol, x, y, bgColor) {
   ctx.textBaseline = "middle";
   ctx.fillText(symbol, 0, 1);
 
+  ctx.restore();
+}
+
+function drawLevel2Switches() {
+  for (const sw of level2Switches) {
+    ctx.save();
+    // Base pad
+    ctx.fillStyle = "#457b9d";
+    ctx.fillRect(sw.x, sw.y + 14, sw.width, 10);
+
+    // Interactive switch button/lever
+    ctx.fillStyle = sw.activated ? "#2a9d8f" : "#e76f51";
+    ctx.beginPath();
+    ctx.roundRect(sw.x + 4, sw.activated ? sw.y + 8 : sw.y, sw.width - 8, 14, 4);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawSecondBridge() {
+  if (!level2Switches[0].activated) return;
+
+  ctx.save();
+  ctx.fillStyle = "#c68b59";
+  ctx.fillRect(570, 360, 180, 18);
+
+  ctx.strokeStyle = "#8c5a32";
+  ctx.lineWidth = 2;
+  for (let px = 594; px < 750; px += 24) {
+    ctx.beginPath();
+    ctx.moveTo(px, 360);
+    ctx.lineTo(px, 378);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = "#2a9d8f";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(570, 348);
+  ctx.lineTo(750, 348);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -723,6 +790,9 @@ continueLevel2BtnEl.addEventListener("click", () => {
   levelCompleteOverlayEl.hidden = true;
   level = 2;
   completedQuestions = 0;
+  level2Switches.forEach((sw) => {
+    sw.activated = false;
+  });
   bridge.active = false;
   bridge.progress = 0;
   bridge.startX = 230;
